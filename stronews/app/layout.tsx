@@ -9,6 +9,7 @@ import { trends } from "@/lib/news/data";
 import { SITE_URL, siteOrganization } from "@/lib/site-config";
 import "./globals.css";
 
+
 const geistSans = { variable: "--font-geist-sans" };
 const geistMono = { variable: "--font-geist-mono" };
 
@@ -133,6 +134,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Providers>
               <NewsHeader trends={trends} />
               {children}
+             
               <SiteFooter />
               <CookieConsent />
             </Providers>
