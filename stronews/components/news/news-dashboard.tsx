@@ -74,7 +74,6 @@ export default function NewsDashboard() {
         <div className="space-y-7">
           <MonetagDirectLinkBadge />
           <LeadStory article={lead} />
-          <ScriptAdSlot scriptSrc="https://delicious-order.com/bd3/V.0/P/3/pEvRbam/VtJLZdD_0e3gNSj/QRwAMVjggY5LLiTycl2jN/DTAfyBOMTTME" />
           {remaining.length > 0 && (
             <StoryList articles={remaining} showHilltopAd showAdsterraBanner />
           )}
