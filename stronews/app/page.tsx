@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HomePopunderAd from "@/components/ads/home-popunder-ad";
+import AdsterraSocialBar from "@/components/ads/adsterra-social-bar";
 import NewsDashboard from "@/components/news/news-dashboard";
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <HomePopunderAd />
+      <AdsterraSocialBar />
       <NewsDashboard />
     </>
   );

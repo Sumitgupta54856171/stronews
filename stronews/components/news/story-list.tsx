@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import StoryImage from "@/components/news/story-image";
 import HilltopInFeedAd from "@/components/ads/hilltop-in-feed-ad";
+import AdsterraBanner from "@/components/ads/adsterra-banner";
 import type { NewsArticle } from "@/lib/news/types";
 import { useSavedStories } from "@/lib/news/use-saved-stories";
 import { useOpenArticle } from "@/lib/store/use-open-article";
@@ -15,6 +16,7 @@ type StoryListProps = {
   title?: string;
   headingId?: string;
   showHilltopAd?: boolean;
+  showAdsterraBanner?: boolean;
 };
 
 export default function StoryList({
@@ -22,6 +24,7 @@ export default function StoryList({
   title = "Latest pulse",
   headingId = "latest-heading",
   showHilltopAd = false,
+  showAdsterraBanner = false,
 }: StoryListProps) {
   const openStory = useOpenArticle();
   const { hasToken, isSaving, isSaved, toggleSaved } = useSavedStories();
@@ -120,6 +123,10 @@ export default function StoryList({
 
               {showHilltopAd && index === 0 && (
                 <HilltopInFeedAd id="latest-pulse" />
+              )}
+
+              {showAdsterraBanner && (
+                <AdsterraBanner />
               )}
             </div>
           );

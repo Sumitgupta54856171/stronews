@@ -71,7 +71,11 @@ export default function CategoryNewsFeed({
           <div className="space-y-7">
             <LeadStory article={lead} />
             {remaining.length > 0 && (
-              <StoryList articles={remaining} title={`More ${title}`} />
+              <StoryList
+                articles={remaining}
+                title={`More ${title}`}
+                showAdsterraBanner
+              />
             )}
           </div>
           <aside className="space-y-6">

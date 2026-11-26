@@ -2,65 +2,90 @@
 
 import { useEffect, useRef } from "react";
 
-type AdsterraBannerProps = {
-  adKey: string;
-  width?: number;
-  height?: number;
-  domain?: string;
+interface AdsterraBannerProps {
   className?: string;
-};
+}
 
 export default function AdsterraBanner({
-  adKey,
-  width = 300,
-  height = 250,
-  domain = "www.highperformanceformat.com",
   className = "",
 }: AdsterraBannerProps) {
-  const bannerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const container = bannerRef.current;
+    const container = containerRef.current;
     if (!container) return;
 
-    // React StrictMode double-render cleanup
+    // Only inject on desktop screens (min-width: 768px / md)
+    if (window.innerWidth < 768) {
+      return;
+    }
+
     container.innerHTML = "";
 
-    // 1. Global atOptions script configuration
-    const configScript = document.createElement("script");
-    configScript.type = "text/javascript";
-    configScript.setAttribute("data-cfasync", "false");
-    configScript.innerHTML = `
-      atOptions = {
-        'key' : '${adKey}',
-        'format' : 'iframe',
-        'height' : ${height},
-        'width' : ${width},
-        'params' : {}
-      };
+    const iframe = document.createElement("iframe");
+    iframe.width = "728";
+    iframe.height = "90";
+    iframe.style.border = "none";
+    iframe.style.overflow = "hidden";
+    iframe.style.maxWidth = "100%";
+    iframe.scrolling = "no";
+
+    container.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document || iframe.contentDocument;
+    if (!doc) return;
+
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <style>
+            body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; background: transparent; overflow: hidden; }
+          </style>
+        </head>
+        <body>
+          <script type="text/javascript">
+            atOptions = {
+              'key' : '764ed81d48208974cadfc9ab453bd25a',
+              'format' : 'iframe',
+              'height' : 90,
+              'width' : 728,
+              'params' : {}
+            };
+          </script>
+          <script type="text/javascript" data-cfasync="false" src="https://bauval.org/22/764ed81d48208974cadfc9ab453bd25a"></script>
+        </body>
+      </html>
     `;
 
-    // 2. Invoke script from Adsterra network
-    const invokeScript = document.createElement("script");
-    invokeScript.type = "text/javascript";
-    invokeScript.src = `https://${domain}/${adKey}/invoke.js`;
-    invokeScript.async = true;
-    invokeScript.setAttribute("data-cfasync", "false");
-
-    container.appendChild(configScript);
-    container.appendChild(invokeScript);
+    doc.open();
+    doc.write(htmlContent);
+    doc.close();
 
     return () => {
-      if (container) container.innerHTML = "";
+      container.innerHTML = "";
     };
-  }, [adKey, width, height, domain]);
+  }, []);
 
   return (
     <div
-      className={`my-4 flex items-center justify-center overflow-hidden ${className}`}
-      data-ad-placement="adsterra-banner"
+      className={`hidden md:flex my-3 w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-[#e3e0d8] bg-white p-2.5 shadow-xs ${className}`}
+      aria-label="Sponsored advertisement"
     >
-      <div ref={bannerRef} style={{ minWidth: width, minHeight: height }} />
+      <div className="mb-1.5 flex w-full max-w-[728px] items-center justify-between px-1">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">
+          <span
+            className="size-1.5 rounded-full bg-emerald-600"
+            aria-hidden="true"
+          />
+          Sponsored
+        </span>
+        <span className="text-[10px] text-stone-400">Advertisement</span>
+      </div>
+      <div
+        ref={containerRef}
+        className="flex min-h-[90px] w-full max-w-[728px] items-center justify-center overflow-hidden"
+      />
     </div>
   );
 }

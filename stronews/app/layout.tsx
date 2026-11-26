@@ -34,6 +34,9 @@ export const metadata: Metadata = {
     google: "YLKsFNaBIJdtuL8iX8kGGfkf5yQJN9ThYfyZThZnpcI",
   },
   keywords: [
+    "Stronews",
+    "stronews news",
+    "stronews carecircle",
     "India news",
     "latest news",
     "technology news",
@@ -122,6 +125,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           content="3807e1be7bd40e8cddad3fc27633914644d0f3bb"
         />
         <meta name="coinzilla" content="7321c80fa6e33cdf1cfff09ecfd9c39c" />
+        <meta name="clckd" content="18ba3757a74532718bf2652e4a86c221" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
