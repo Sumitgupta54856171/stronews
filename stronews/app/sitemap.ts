@@ -19,6 +19,28 @@ const publicPages = [
   ...NEWS_CATEGORY_ROUTES.map(({ slug }) => `/${slug}`),
 ];
 
+const articleLookupTimeoutMs = 2_500;
+
+async function loadStoredArticles() {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      (async () => {
+        await connectMongo();
+        return NewsArticleModel.find().select("slug updatedAt").maxTimeMS(articleLookupTimeoutMs).lean().exec();
+      })(),
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => reject(new Error("Sitemap article lookup timed out.")), articleLookupTimeoutMs);
+      }),
+    ]);
+  } catch (error) {
+    console.warn("Serving sitemap with bundled stories because MongoDB articles are unavailable.", error instanceof Error ? error.name : undefined);
+    return [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
 
@@ -33,8 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   if (process.env.MONGODB_URI) {
-    await connectMongo();
-    const records = await NewsArticleModel.find().select("slug updatedAt").lean();
+    const records = await loadStoredArticles();
     for (const article of records) {
       articles.set(article.slug, {
         url: new URL(`/news/${encodeURIComponent(article.slug)}`, SITE_URL).toString(),
