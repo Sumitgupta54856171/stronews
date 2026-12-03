@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PolicyPage, { type PolicySection } from "@/components/legal/policy-page";
+import { SUPPORT_EMAIL } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Editorial Policy",
@@ -59,7 +60,9 @@ const sections: PolicySection[] = [
   {
     title: "9. Corrections and updates",
     paragraphs: [
-      "Readers can report possible errors through our Contact Us page. We review credible correction requests and, when a material error is confirmed, correct the article and provide an appropriate note or update where practical. We may update minor errors without a separate note when that is clearer for readers.",
+      <>
+        Readers can report possible errors to <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the article link and the information that needs correcting. We review credible correction requests and, when a material error is confirmed, correct the article and provide an appropriate note or update where practical. We may update minor errors without a separate note when that is clearer for readers.
+      </>,
     ],
   },
   {

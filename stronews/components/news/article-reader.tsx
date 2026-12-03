@@ -8,7 +8,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import ArticleRewardTimer from "@/components/rewards/article-reward-timer";
 import ArticleSectionQuiz from "@/components/rewards/article-section-quiz";
 import StoryImage from "@/components/news/story-image";
-import AdsterraArticleBanner from "@/components/ads/adsterra-article-banner";
 import type { NewsArticle } from "@/lib/news/types";
 import { REWARDS_ENABLED } from "@/lib/rewards/feature";
 import { useSavedStories } from "@/lib/news/use-saved-stories";
@@ -144,18 +143,10 @@ export default function ArticleReader({ article }: { article: NewsArticle }) {
                       sectionIndex={index}
                     />
                   )}
-                  <AdsterraArticleBanner />
                 </div>
               ))
             ) : (
-              <>
-                {article.bodyParagraphs.map((paragraph, index) => (
-                  <div key={paragraph} className="space-y-4">
-                    <p>{paragraph}</p>
-                    {index % 2 === 1 && <AdsterraArticleBanner />}
-                  </div>
-                ))}
-              </>
+              article.bodyParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
             )}
           </div>
         </div>

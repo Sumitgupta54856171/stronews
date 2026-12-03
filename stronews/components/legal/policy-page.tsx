@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 
 export type PolicySection = {
   title: string;
-  paragraphs: string[];
+  paragraphs: ReactNode[];
 };
 
 type PolicyPageProps = {
@@ -80,8 +81,8 @@ export default function PolicyPage({
                   {section.title}
                 </h2>
                 <div className="mt-4 space-y-4">
-                  {section.paragraphs.map((paragraph) => (
-                    <p key={paragraph} className="text-[15px] leading-7 text-[#4e524f]">
+                  {section.paragraphs.map((paragraph, paragraphIndex) => (
+                    <p key={paragraphIndex} className="text-[15px] leading-7 text-[#4e524f]">
                       {paragraph}
                     </p>
                   ))}

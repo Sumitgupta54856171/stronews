@@ -2,53 +2,33 @@
 
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import EmbellishedAdSlot from "@/components/ads/embellished-ad-slot";
 import LeadStory from "@/components/news/lead-story";
 import StoryList from "@/components/news/story-list";
 import TrendRail from "@/components/news/trend-rail";
-import ScriptAdSlot from "@/components/ads/script-ad-slot";
-import AdsterraNativeBanner from "@/components/ads/adsterra-native-banner";
-import MonetagDirectLinkBadge from "@/components/ads/monetag-direct-link-badge";
 import { getNews } from "@/lib/api";
+import type { NewsResponse } from "@/lib/news/types";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { resetFilters } from "@/lib/store/feed-slice";
 import { useOpenArticle } from "@/lib/store/use-open-article";
 import { useToast } from "@/components/ui/toast-provider";
 
-export default function NewsDashboard() {
+export default function NewsDashboard({ initialFeed }: { initialFeed: NewsResponse }) {
   const dispatch = useAppDispatch();
   const openStory = useOpenArticle();
-  const { data, isPending, isError, refetch } = useQuery({ queryKey: ["news"], queryFn: getNews });
+  const { data, isError } = useQuery({
+    queryKey: ["news"],
+    queryFn: getNews,
+    initialData: initialFeed,
+    staleTime: 30_000,
+  });
   const toast = useToast();
   const feed = useAppSelector((state) => state.feed);
 
   useEffect(() => {
     if (isError) toast.error("Couldn’t load the latest stories. Please try again.");
   }, [isError, toast]);
-
-  if (isPending) {
-    return (
-      <main className="mx-auto grid max-w-[1320px] gap-5 px-4 py-8 sm:px-7 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="aspect-[16/8] animate-pulse rounded-lg bg-stone-200" />
-        <div className="h-72 animate-pulse rounded-lg bg-stone-200" />
-      </main>
-    );
-  }
-  if (isError || !data) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
-        <AlertCircle className="size-8 text-rose-700" />
-        <h1 className="font-editorial text-3xl">The news desk is offline</h1>
-        <p className="max-w-sm text-sm text-stone-600">
-          We couldn’t load the latest stories. Try the connection again.
-        </p>
-        <Button onClick={() => void refetch()}>
-          <RefreshCw /> Retry
-        </Button>
-      </main>
-    );
-  }
 
   const filteredArticles = data.articles.filter((item) => {
     const matchesCategory = feed.category === "All Pulse" || item.category === feed.category;
@@ -72,12 +52,11 @@ export default function NewsDashboard() {
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-7">
-          <MonetagDirectLinkBadge />
           <LeadStory article={lead} />
+          <EmbellishedAdSlot />
           {remaining.length > 0 && (
-            <StoryList articles={remaining} showHilltopAd showAdsterraBanner />
+            <StoryList articles={remaining} showHomepageAds />
           )}
-          <AdsterraNativeBanner />
         </div>
         <TrendRail trends={data.trends} onSelect={openStory} />
       </div>

@@ -88,3 +88,9 @@ Visit `/games` for fourteen lightweight browser games covering Puzzle, Cricket &
 ## Search visibility
 
 The site publishes `/robots.txt` and a dynamic `/sitemap.xml` containing public pages and available news stories. Article pages render their story content on the server and include canonical URLs, social-sharing metadata, and NewsArticle structured data. After deploying, add `https://stronews.carecircle-ai.xyz` as a property in Google Search Console or Bing Webmaster Tools and submit `https://stronews.carecircle-ai.xyz/sitemap.xml`; indexing and ranking are controlled by the search engines and are not immediate.
+
+## AdSense review
+
+- Use the `google-adsense-account` meta tag or `/ads.txt` to verify ownership. Compare the publisher ID with the ID shown in the AdSense account before requesting review. For this hostname, manage the site under `carecircle-ai.xyz` in AdSense and publish the authorized Google seller record at `https://carecircle-ai.xyz/ads.txt`. [Site management](https://support.google.com/adsense/answer/12170421) · [ads.txt FAQ](https://support.google.com/adsense/answer/9785052)
+- Verify the original reporting, dates, bylines, source links, and image rights before submitting the site. The bundled articles have unverified publication dates and should be checked along with the database articles. [Site readiness](https://support.google.com/adsense/answer/7299563)
+- The verification tag does not load ad scripts. Wait for the site to reach **Ready** in AdSense, configure a Google-certified CMP for EEA, UK, and Swiss traffic as required, and enable ads only on reviewed editorial pages. Keep ads off reward flows, account screens, and pages without substantive content. [Site review](https://support.google.com/adsense/answer/12131223) · [Consent requirements](https://support.google.com/adsense/answer/13554116)

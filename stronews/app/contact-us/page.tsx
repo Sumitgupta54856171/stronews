@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, MessageSquareText, MapPin, Clock } from "lucide-react";
+import { ArrowLeft, ExternalLink, MessageSquareText, MapPin } from "lucide-react";
 import ContactDetails from "@/components/legal/contact-details";
-import ContactForm from "@/components/legal/contact-form";
-import { SITE_URL, siteContact, siteOrganization } from "@/lib/site-config";
+import { SITE_URL, SUPPORT_EMAIL, siteOrganization } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with Stronews editorial desk, corrections team, advertising partners, and press office.",
+    "Email Stronews for reader support, editorial corrections, news tips, privacy requests, and advertising inquiries.",
   alternates: { canonical: "/contact-us" },
 };
 
@@ -31,15 +30,11 @@ export default function ContactUsPage() {
         </h1>
         <p className="mt-4 text-base leading-7 text-stone-600">
           We welcome reader questions, editorial tips, correction requests, and commercial
-          enquiries. Our editorial team reviews incoming messages daily.
+          enquiries.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-medium text-stone-500">
           <span className="flex items-center gap-1.5">
             <MapPin className="size-3.5 text-emerald-800" /> New Delhi, India
-          </span>
-          <span>•</span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="size-3.5 text-emerald-800" /> Response window: 24–48 hours
           </span>
           <span>•</span>
           <a
@@ -51,34 +46,10 @@ export default function ContactUsPage() {
         </div>
       </header>
 
-      {/* Direct Contact Channels */}
-      <div className="mt-9 grid gap-4 md:grid-cols-2">
-        <ContactDetails email={siteContact.general}>
-          <p>For general inquiries, reader feedback, and site assistance.</p>
+      <section aria-label="Support email" className="mt-9">
+        <ContactDetails email={SUPPORT_EMAIL}>
+          <p>For reader support, editorial tips, corrections, privacy requests, and advertising inquiries.</p>
         </ContactDetails>
-        <ContactDetails email={siteContact.editorial}>
-          <p>For editorial tips, article corrections, and press releases.</p>
-        </ContactDetails>
-        <ContactDetails email={siteContact.business}>
-          <p>For advertising inquiries, ad-network partnerships, and sponsorships.</p>
-        </ContactDetails>
-        <ContactDetails email={siteContact.privacy}>
-          <p>For data protection, CCPA/GDPR requests, and privacy questions.</p>
-        </ContactDetails>
-      </div>
-
-      {/* Interactive Contact Form */}
-      <section className="mt-12 border-t border-[#dedbd2] pt-10">
-        <div className="mb-6 max-w-2xl">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-800">
-            Direct Message
-          </p>
-          <h2 className="font-editorial mt-1 text-3xl">Send Us a Message</h2>
-          <p className="mt-2 text-sm text-stone-600">
-            Fill out the form below and our desk will route your message to the appropriate editor or department.
-          </p>
-        </div>
-        <ContactForm />
       </section>
 
       {/* Guidelines */}
@@ -105,8 +76,8 @@ export default function ContactUsPage() {
             </h2>
           </div>
           <p className="mt-3 text-sm leading-7 text-[#555956]">
-            Advertising is provided by third-party networks and kept separate from editorial
-            coverage. Editorial decisions are independent of advertising agreements.
+            Email us about advertising and sponsorships. We keep commercial arrangements separate
+            from editorial decisions.
           </p>
         </section>
       </div>

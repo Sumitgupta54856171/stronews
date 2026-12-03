@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 5003",
+    "dev": "next dev --port 3004",
     "build": "next build",
     "build:production": "node scripts/build-production.mjs",
     "activate:production": "node scripts/activate-production.mjs",
-    "start": "next start --port 5003",
+    "start": "next start --port 3004",
     "lint": "eslint"
   },
   "dependencies": {

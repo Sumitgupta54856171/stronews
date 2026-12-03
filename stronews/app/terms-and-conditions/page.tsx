@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PolicyPage, { type PolicySection } from "@/components/legal/policy-page";
+import { SUPPORT_EMAIL } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Terms and Conditions",
@@ -48,7 +49,7 @@ const sections: PolicySection[] = [
   {
     title: "7. Third-Party Advertising and Commercial Disclosures",
     paragraphs: [
-      "Stronews displays advertisements through third-party networks, including HilltopAds, Adsterra, Monetag, and A-Ads. These providers may use cookies or similar technologies in accordance with their own policies.",
+      "Stronews may display advertisements from third-party networks. Our Privacy Policy explains how advertising providers may use cookies and other technologies.",
       "Editorial Independence: Commercial advertising, sponsored placements, and affiliate relationships do not influence our editorial coverage, headline selection, or journalistic conclusions. All advertisements are clearly distinguished from editorial news stories with appropriate labels.",
       "Transactions or interactions with third-party advertisers found on Stronews are solely between you and the respective advertiser.",
     ],
@@ -80,7 +81,9 @@ const sections: PolicySection[] = [
   {
     title: "12. Contact and Inquiries",
     paragraphs: [
-      "If you have questions or concerns regarding these Terms & Conditions, please contact us at legal@stronews.carecircle-ai.xyz or visit our Contact Us page.",
+      <>
+        For questions about these terms, email <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+      </>,
     ],
   },
 ];
@@ -91,7 +94,7 @@ export default function TermsAndConditionsPage() {
       eyebrow="Terms of Service"
       title="Terms & Conditions"
       description="The terms governing access to and use of Stronews."
-      effectiveDate="16 November 2026"
+      effectiveDate="3 December 2026"
       intro="These Terms & Conditions govern your access to and use of Stronews. By browsing, reading, or creating an account on the website, you agree to comply with and be bound by these terms."
       sections={sections}
     />

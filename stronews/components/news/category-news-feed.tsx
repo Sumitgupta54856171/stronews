@@ -74,7 +74,6 @@ export default function CategoryNewsFeed({
               <StoryList
                 articles={remaining}
                 title={`More ${title}`}
-                showAdsterraBanner
               />
             )}
           </div>

@@ -1,12 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowUpRight, Bookmark, Clock3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import BauvalLeaderboardAd from "@/components/ads/bauval-leaderboard-ad";
 import StoryImage from "@/components/news/story-image";
-import HilltopInFeedAd from "@/components/ads/hilltop-in-feed-ad";
-import AdsterraBanner from "@/components/ads/adsterra-banner";
 import type { NewsArticle } from "@/lib/news/types";
 import { useSavedStories } from "@/lib/news/use-saved-stories";
 import { useOpenArticle } from "@/lib/store/use-open-article";
@@ -15,16 +15,14 @@ type StoryListProps = {
   articles: NewsArticle[];
   title?: string;
   headingId?: string;
-  showHilltopAd?: boolean;
-  showAdsterraBanner?: boolean;
+  showHomepageAds?: boolean;
 };
 
 export default function StoryList({
   articles,
   title = "Latest pulse",
   headingId = "latest-heading",
-  showHilltopAd = false,
-  showAdsterraBanner = false,
+  showHomepageAds = false,
 }: StoryListProps) {
   const openStory = useOpenArticle();
   const { hasToken, isSaving, isSaved, toggleSaved } = useSavedStories();
@@ -40,10 +38,10 @@ export default function StoryList({
         </span>
       </div>
       <div className="space-y-3">
-        {articles.map((article, index) => {
+        {articles.map((article) => {
           const saved = isSaved(article.id);
           return (
-            <div key={article.id} className="space-y-3">
+            <div key={article.id}>
               <Card className="grid grid-cols-[116px_minmax(0,1fr)] gap-3 rounded-lg border-[#e3e0d8] bg-white p-3 shadow-none sm:grid-cols-[176px_minmax(0,1fr)] sm:gap-4 sm:p-4">
                 <button
                   className="relative aspect-[4/3] overflow-hidden rounded-sm bg-stone-200"
@@ -67,14 +65,19 @@ export default function StoryList({
                         </span>
                       )}
                     </div>
-                    <button
-                      className="text-left"
-                      onClick={() => openStory(article.id)}
+                    <Link
+                      href={`/news/${encodeURIComponent(article.id)}`}
+                      prefetch={false}
+                      onNavigate={(event) => {
+                        event.preventDefault();
+                        openStory(article.id);
+                      }}
+                      className="block text-left"
                     >
                       <h3 className="font-editorial text-[17px] leading-[1.12] text-stone-900 hover:text-emerald-800 sm:text-[21px]">
                         {article.title}
                       </h3>
-                    </button>
+                    </Link>
                     <p className="mt-1.5 hidden text-xs leading-5 text-stone-600 sm:block">
                       {article.subtitle}
                     </p>
@@ -120,14 +123,7 @@ export default function StoryList({
                   </div>
                 </div>
               </Card>
-
-              {showHilltopAd && index === 0 && (
-                <HilltopInFeedAd id="latest-pulse" />
-              )}
-
-              {showAdsterraBanner && (
-                <AdsterraBanner />
-              )}
+              {showHomepageAds && <BauvalLeaderboardAd />}
             </div>
           );
         })}

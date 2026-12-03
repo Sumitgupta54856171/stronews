@@ -1,52 +1,48 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useSyncExternalStore } from "react";
+import BannerFrame from "./banner-frame";
 
-const BAUVAL_AD_KEY = "764ed81d48208974cadfc9ab453bd25a";
+const desktopQuery = "(min-width: 768px)";
+
+function subscribeToViewport(onChange: () => void) {
+  const viewport = window.matchMedia(desktopQuery);
+  viewport.addEventListener("change", onChange);
+  return () => viewport.removeEventListener("change", onChange);
+}
+
+function getViewport() {
+  return window.matchMedia(desktopQuery).matches ? "desktop" : "mobile";
+}
+
+const banners = {
+  desktop: { key: "73106c724580d235e33b59289bd9b28a", width: 728, height: 90 },
+  mobile: { key: "72e1f160a7ed2ea1b83aa6c8c0d2c030", width: 320, height: 50 },
+};
 
 export default function BauvalLeaderboardAd() {
-  const adRef = useRef<HTMLDivElement>(null);
+  const viewport = useSyncExternalStore(subscribeToViewport, getViewport, () => null);
+  if (!viewport) return null;
 
-  useEffect(() => {
-    const container = adRef.current;
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    const configScript = document.createElement("script");
-    configScript.type = "text/javascript";
-    configScript.setAttribute("data-cfasync", "false");
-    configScript.innerHTML = `
-      atOptions = {
-        'key': '${BAUVAL_AD_KEY}',
-        'format': 'iframe',
-        'height': 90,
-        'width': 728,
-        'params': {}
-      };
-    `;
-
-    const invokeScript = document.createElement("script");
-    invokeScript.type = "text/javascript";
-    invokeScript.src = `https://bauval.org/22/${BAUVAL_AD_KEY}`;
-    invokeScript.async = true;
-    invokeScript.setAttribute("data-cfasync", "false");
-
-    container.appendChild(configScript);
-    container.appendChild(invokeScript);
-
-    return () => {
-      container.innerHTML = "";
-    };
-  }, []);
+  const { key, width, height } = banners[viewport];
+  const adDocument = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Advertisement</title></head>
+<body style="margin:0;overflow:hidden">
+  <script data-cfasync="false">
+    atOptions = { key: "${key}", format: "iframe", height: ${height}, width: ${width}, params: {} };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/${key}"></script>
+</body>
+</html>`;
 
   return (
-    <div
-      className="my-3 hidden w-full items-center justify-center overflow-hidden md:flex"
-      data-ad-placement="bauval-leaderboard"
-      aria-label="Advertisement"
-    >
-      <div ref={adRef} className="h-[90px] w-[728px] max-w-full text-center" />
-    </div>
+    <BannerFrame
+      key={viewport}
+      width={width}
+      height={height}
+      adDocument={adDocument}
+      placement="home-list"
+    />
   );
 }

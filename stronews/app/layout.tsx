@@ -4,9 +4,8 @@ import Ambient3DScene from "@/components/news/ambient-3d-scene";
 import Providers from "@/components/providers";
 import NewsHeader from "@/components/news/news-header";
 import SiteFooter from "@/components/news/site-footer";
-import CookieConsent from "@/components/legal/cookie-consent";
 import { trends } from "@/lib/news/data";
-import { SITE_URL, siteOrganization } from "@/lib/site-config";
+import { SITE_URL, SUPPORT_EMAIL, siteOrganization } from "@/lib/site-config";
 import "./globals.css";
 
 
@@ -25,6 +24,7 @@ export const metadata: Metadata = {
   description:
     "Discover the latest India news, technology, business, finance, markets, sports, and entertainment updates with clear explainers and concise briefs.",
   applicationName: "Stronews",
+  other: { "google-adsense-account": "ca-pub-2693384028569741" },
   icons: {
     icon: [{ url: "/stronews-icon.png?v=2", type: "image/png", sizes: "256x256" }],
     shortcut: "/stronews-icon.png?v=2",
@@ -91,6 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           height: 512,
         },
         description: siteOrganization.description,
+        email: SUPPORT_EMAIL,
         publishingPrinciples: `${SITE_URL}/editorial-policy`,
         ethicsPolicy: `${SITE_URL}/editorial-policy`,
         correctionsPolicy: `${SITE_URL}/editorial-policy`,
@@ -124,8 +125,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           name="google-site-verification"
           content="3807e1be7bd40e8cddad3fc27633914644d0f3bb"
         />
-        <meta name="coinzilla" content="7321c80fa6e33cdf1cfff09ecfd9c39c" />
-        <meta name="clckd" content="18ba3757a74532718bf2652e4a86c221" />
+        <meta name="48be70041ca0d5e78816c46639b3515175b97e2d" content="48be70041ca0d5e78816c46639b3515175b97e2d" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -138,9 +138,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Providers>
               <NewsHeader trends={trends} />
               {children}
-             
               <SiteFooter />
-              <CookieConsent />
             </Providers>
           </Suspense>
         </div>

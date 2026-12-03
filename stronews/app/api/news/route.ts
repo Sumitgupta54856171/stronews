@@ -1,67 +1,20 @@
-import { newsResponse } from "@/lib/news/data";
 import { connectMongo } from "@/lib/mongodb";
 import { NewsArticleModel } from "@/lib/news/model";
-import { NewsViewCounterModel, withViewStats } from "@/lib/news/view-counter";
+import { withViewStats } from "@/lib/news/view-counter";
 import { deleteNewsImage, getImageValidationError, storeNewsImage } from "@/lib/news/images";
 import { toPublicNewsArticle } from "@/lib/news/public";
 import { makeNewsSlug, parseCreateNewsInput } from "@/lib/news/validation";
-import type { NewsArticle } from "@/lib/news/types";
+import { getPublicFeed } from "@/lib/news/server";
 import { getAuthenticatedUserId, isAuthConfigured } from "@/lib/auth";
 import { UserModel } from "@/lib/auth/model";
 import { NEWS_PUBLISHER_EMAIL } from "@/lib/site-config";
 import mongoose from "mongoose";
 
-function getBundledNewsResponse() {
-  return {
-    ...newsResponse,
-    articles: newsResponse.articles.map(toPublicNewsArticle),
-  };
-}
-
 export async function GET() {
-  if (!process.env.MONGODB_URI) {
-    return Response.json(getBundledNewsResponse(), {
-      headers: { "Cache-Control": "no-store", "X-News-Source": "bundled" },
-    });
-  }
-
-  try {
-    await connectMongo();
-    const records = await NewsArticleModel.find().sort({ createdAt: -1 }).lean();
-    const articleRecords = records.map(({ slug, ...article }) =>
-      toPublicNewsArticle({ ...article, id: slug }),
-    );
-    const allArticles = [
-      ...articleRecords,
-      ...newsResponse.articles.filter(
-        (article) => !articleRecords.some((record) => record.id === article.id),
-      ),
-    ];
-    const counters = await NewsViewCounterModel.find({
-      slug: { $in: allArticles.map((article) => article.id) },
-    }).lean();
-    const countersBySlug = new Map(counters.map((counter) => [counter.slug, counter]));
-    const articles: NewsArticle[] = allArticles.map((article) =>
-      withViewStats(article, countersBySlug.get(article.id)),
-    );
-    return Response.json({
-      ...newsResponse,
-      articles,
-      trends: articles.map((article, index) => ({
-        rank: String(index + 1).padStart(2, "0"),
-        views: article.viewCount,
-        query: article.trendQuery || article.title,
-        category: article.category,
-        articleId: article.id,
-        whyTrending: article.subtitle,
-      })),
-    });
-  } catch (error) {
-    console.error("Could not load news from MongoDB; serving bundled stories.", error);
-    return Response.json(getBundledNewsResponse(), {
-      headers: { "Cache-Control": "no-store", "X-News-Source": "bundled-fallback" },
-    });
-  }
+  const { data, source } = await getPublicFeed();
+  return Response.json(data, source === "database" ? undefined : {
+    headers: { "Cache-Control": "no-store", "X-News-Source": source },
+  });
 }
 
 export async function POST(request: Request) {

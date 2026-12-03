@@ -29,3 +29,54 @@ export const getPublicArticle = cache(async (id: string): Promise<NewsArticle | 
     return seedArticle ?? null;
   }
 });
+
+function getBundledNewsResponse() {
+  return {
+    ...newsResponse,
+    articles: newsResponse.articles.map(toPublicNewsArticle),
+  };
+}
+
+export async function getPublicFeed() {
+  if (!process.env.MONGODB_URI) {
+    return { data: getBundledNewsResponse(), source: "bundled" } as const;
+  }
+
+  try {
+    await connectMongo();
+    const records = await NewsArticleModel.find().sort({ createdAt: -1 }).lean();
+    const articleRecords = records.map(({ slug, ...article }) =>
+      toPublicNewsArticle({ ...article, id: slug }),
+    );
+    const allArticles = [
+      ...articleRecords,
+      ...newsResponse.articles.filter(
+        (article) => !articleRecords.some((record) => record.id === article.id),
+      ),
+    ];
+    const counters = await NewsViewCounterModel.find({
+      slug: { $in: allArticles.map((article) => article.id) },
+    }).lean();
+    const countersBySlug = new Map(counters.map((counter) => [counter.slug, counter]));
+    const articles: NewsArticle[] = allArticles.map((article) =>
+      withViewStats(article, countersBySlug.get(article.id)),
+    );
+    return {
+      data: {
+        articles,
+        trends: articles.map((article, index) => ({
+          rank: String(index + 1).padStart(2, "0"),
+          views: article.viewCount,
+          query: article.trendQuery || article.title,
+          category: article.category,
+          articleId: article.id,
+          whyTrending: article.subtitle,
+        })),
+      },
+      source: "database",
+    } as const;
+  } catch (error) {
+    console.error("Could not load news from MongoDB; serving bundled stories.", error);
+    return { data: getBundledNewsResponse(), source: "bundled-fallback" } as const;
+  }
+}

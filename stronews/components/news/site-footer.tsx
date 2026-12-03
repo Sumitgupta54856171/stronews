@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "@/lib/site-config";
 import { NEWS_CATEGORY_ROUTES } from "@/lib/news/category-routes";
 
 const legalLinks = [
@@ -34,9 +35,7 @@ export default function SiteFooter() {
               Stronews is an independent newsroom delivering contextual journalism, policy explainers,
               market data, and technology updates across India and the globe.
             </p>
-            <p className="text-[11px] text-stone-400">
-              Published from New Delhi, India. Supported by policy-compliant advertising.
-            </p>
+            <p className="text-sm text-stone-600">Published from New Delhi, India.</p>
           </div>
 
           {/* Categories */}
@@ -96,9 +95,12 @@ export default function SiteFooter() {
         {/* Bottom Bar & Advertising Transparency Notice */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-[#dedbd2] pt-6 text-[11px] text-stone-400 sm:flex-row">
           <p>© 2026 Stronews Digital Media. All rights reserved.</p>
-          <p className="text-center sm:text-right">
-            Advertisements on this site are served by third-party advertising networks.
-          </p>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="text-sm text-emerald-900 underline underline-offset-4"
+          >
+            {SUPPORT_EMAIL}
+          </a>
         </div>
       </div>
     </footer>
