@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Provider as ReduxProvider } from "react-redux";
 import { makeStore } from "@/lib/store/store";
 import { ToastProvider } from "@/components/ui/toast-provider";
+import { NewsAudioProvider } from "@/components/news/news-audio";
 
 export default function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -13,7 +14,7 @@ export default function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
 
-    const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+    const controller = navigator.serviceWorker.controller;
     void navigator.serviceWorker.getRegistrations()
       .then((registrations) => Promise.all(
         registrations.map((registration) => {
@@ -27,11 +28,12 @@ export default function Providers({ children }: { children: ReactNode }) {
           ) {
             return false;
           }
-          return registration.unregister();
+          const wasController = registration.active === controller && controller !== null;
+          return registration.unregister().then((unregistered) => unregistered && wasController);
         }),
       ))
-      .then((unregistered) => {
-        if (hadServiceWorkerController && unregistered.some(Boolean)) {
+      .then((removedControllers) => {
+        if (removedControllers.some(Boolean)) {
           window.location.reload();
         }
       })
@@ -43,7 +45,9 @@ export default function Providers({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <ReduxProvider store={store}>
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <NewsAudioProvider>{children}</NewsAudioProvider>
+        </QueryClientProvider>
       </ReduxProvider>
     </ToastProvider>
   );

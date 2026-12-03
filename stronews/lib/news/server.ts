@@ -44,7 +44,7 @@ export async function getPublicFeed() {
 
   try {
     await connectMongo();
-    const records = await NewsArticleModel.find().sort({ createdAt: -1 }).lean();
+    const records = await NewsArticleModel.find().select("-formats").sort({ createdAt: -1 }).lean();
     const articleRecords = records.map(({ slug, ...article }) =>
       toPublicNewsArticle({ ...article, id: slug }),
     );

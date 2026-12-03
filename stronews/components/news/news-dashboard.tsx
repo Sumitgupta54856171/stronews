@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import Script from "next/script";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import EmbellishedAdSlot from "@/components/ads/embellished-ad-slot";
+import HomeVideoAd from "@/components/ads/home-video-ad";
+import NewsListBanner from "@/components/ads/news-list-banner";
 import LeadStory from "@/components/news/lead-story";
 import StoryList from "@/components/news/story-list";
 import TrendRail from "@/components/news/trend-rail";
@@ -55,10 +58,18 @@ export default function NewsDashboard({ initialFeed }: { initialFeed: NewsRespon
           <LeadStory article={lead} />
           <EmbellishedAdSlot />
           {remaining.length > 0 && (
-            <StoryList articles={remaining} showHomepageAds />
+            <StoryList articles={remaining} afterStory={<NewsListBanner />}>
+              <aside aria-label="Advertisement">
+                <div data-banner-id="1508883" />
+              </aside>
+              <Script src="/admaven-loader.js" strategy="afterInteractive" data-cfasync="false" />
+            </StoryList>
           )}
         </div>
-        <TrendRail trends={data.trends} onSelect={openStory} />
+        <div className="space-y-4">
+          <TrendRail trends={data.trends} onSelect={openStory} />
+          <HomeVideoAd />
+        </div>
       </div>
     </main>
   ) : (

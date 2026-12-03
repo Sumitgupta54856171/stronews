@@ -6,14 +6,18 @@ import type {
 
 type ArticleWithStoredQuiz = Omit<NewsArticle, "sections"> & {
   sections?: (NewsSection | CreateNewsSection)[];
+  createdAt?: Date;
 };
 
 export function toPublicNewsArticle<T extends ArticleWithStoredQuiz>(
   article: T,
-): Omit<ArticleWithStoredQuiz, "sections"> & { sections?: NewsSection[] } {
-  const { sections, ...publicArticle } = article;
+): NewsArticle {
+  const { sections, createdAt, ...publicArticle } = article;
   return {
     ...publicArticle,
+    ...(createdAt instanceof Date && Number.isFinite(createdAt.getTime())
+      ? { publishedDate: article.publishedDate ?? createdAt.toISOString() }
+      : {}),
     ...(sections
       ? {
           sections: sections.map(({ quiz, ...section }) => ({

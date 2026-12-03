@@ -9,6 +9,7 @@ import { connection } from "next/server";
 const publicPages = [
   "",
   "/briefs",
+  "/digest",
   "/trends",
   "/games",
   "/about-us",

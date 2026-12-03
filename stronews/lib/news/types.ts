@@ -1,3 +1,5 @@
+import type { StoryFormats } from "./formats";
+
 export type NewsCategory =
   | "Tech & AI"
   | "India & Infra"
@@ -27,6 +29,7 @@ export type NewsArticle = {
   trendQuery: string;
   trendSpike: string;
   publishedAt: string;
+  publishedDate?: string;
   readTime: string;
   title: string;
   subtitle: string;
@@ -37,6 +40,7 @@ export type NewsArticle = {
   sixtyWordSummary: string;
   bodyParagraphs: string[];
   sections?: NewsSection[];
+  formats?: StoryFormats;
 };
 
 export type DeviceType = "mobile" | "tablet" | "desktop";
@@ -76,7 +80,7 @@ export type FeedView = "feed" | "briefs" | "trends";
 
 export type CreateNewsInput = Omit<
   NewsArticle,
-  "id" | "publishedAt" | "viewCount" | "deviceViews" | "sections"
+  "id" | "publishedAt" | "publishedDate" | "viewCount" | "deviceViews" | "sections"
 > & {
   sections: CreateNewsSection[];
 };

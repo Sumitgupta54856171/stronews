@@ -125,6 +125,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           name="google-site-verification"
           content="3807e1be7bd40e8cddad3fc27633914644d0f3bb"
         />
+        <meta
+          name="adstork-site-verification"
+          content="adstork-site-verification-d377f4a864e6e97012eaf15b884891028322"
+        />
+        <meta name="mnd-ver" content="s7mdhftfrpnkxrhl5brcsa" />
+        <meta name="clckd" content="d90a309ff29c569ba30d522904f0e93a" />
         <meta name="48be70041ca0d5e78816c46639b3515175b97e2d" content="48be70041ca0d5e78816c46639b3515175b97e2d" />
         <script
           type="application/ld+json"

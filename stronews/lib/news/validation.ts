@@ -5,6 +5,9 @@ import {
   type CreateNewsSection,
   type NewsCategory,
 } from "@/lib/news/types";
+import { parseStoryFormats } from "@/lib/news/format-validation";
+import { wordCount } from "@/lib/news/formats";
+import { REWARDS_ENABLED } from "@/lib/rewards/feature";
 
 const categories: NewsCategory[] = [
   "Tech & AI",
@@ -74,6 +77,10 @@ export function parseCreateNewsInput(
         throw new Error(`Section ${index + 1} media link must be a valid HTTPS URL.`);
       }
     }
+    const paragraphs = readStringList(section.paragraphs, `Section ${index + 1} paragraphs`);
+    if (!paragraphs.length) throw new Error(`Section ${index + 1} needs story text.`);
+    const base = { paragraphs, image: sectionImages[index] ?? "", mediaUrl };
+    if (section.quiz == null && !REWARDS_ENABLED) return base;
     if (!isRecord(section.quiz)) {
       throw new Error(`Section ${index + 1} needs a quiz question.`);
     }
@@ -90,8 +97,6 @@ export function parseCreateNewsInput(
     if (new Set(options.map((option) => option.toLowerCase())).size !== options.length) {
       throw new Error(`Section ${index + 1} quiz options must be different.`);
     }
-    const paragraphs = readStringList(section.paragraphs, `Section ${index + 1} paragraphs`);
-    if (!paragraphs.length) throw new Error(`Section ${index + 1} needs story text.`);
     const correctOption = section.quiz.correctOption;
     if (
       typeof correctOption !== "number" ||
@@ -103,12 +108,24 @@ export function parseCreateNewsInput(
     }
 
     return {
-      paragraphs,
-      image: sectionImages[index] ?? "",
-      mediaUrl,
+      ...base,
       quiz: { question, options, correctOption },
     };
   });
+
+  const bodyParagraphs = sections.length
+    ? sections.flatMap((section) => section.paragraphs)
+    : readStringList(value.bodyParagraphs, "Body paragraphs");
+  const detailedWords = wordCount(bodyParagraphs.join(" "));
+  if (detailedWords < 500 || detailedWords > 1500) {
+    throw new Error("Detailed News must be 500–1,500 words across all sections.");
+  }
+  const sixtyWordSummary = typeof value.sixtyWordSummary === "string"
+    ? value.sixtyWordSummary.trim() : "";
+  if (sixtyWordSummary && (wordCount(sixtyWordSummary) < 50 || wordCount(sixtyWordSummary) > 80)) {
+    throw new Error("Quick News must be 50–80 words.");
+  }
+  const formats = parseStoryFormats(value.formats);
 
   return {
     title: readString(value.title, "Title", 180),
@@ -119,7 +136,7 @@ export function parseCreateNewsInput(
     isBreaking: value.isBreaking === true,
     trendQuery: readString(value.trendQuery || value.title, "Trend query", 180),
     trendSpike: "+0%",
-    readTime: "3 min read",
+    readTime: `${Math.ceil(detailedWords / 220)} min read`,
     subtitle: readString(value.subtitle, "Subtitle", 500),
     image,
     author: {
@@ -134,11 +151,10 @@ export function parseCreateNewsInput(
       label: typeof value.keyStat.label === "string" ? value.keyStat.label.trim().slice(0, 100) : "",
     },
     aiSummary: readStringList(value.aiSummary, "Summary"),
-    sixtyWordSummary: typeof value.sixtyWordSummary === "string"
-      ? value.sixtyWordSummary.trim().slice(0, 1200)
-      : "",
-    bodyParagraphs: readStringList(value.bodyParagraphs, "Body paragraphs"),
+    sixtyWordSummary: sixtyWordSummary.slice(0, 1200),
+    bodyParagraphs,
     sections,
+    ...(formats ? { formats } : {}),
   };
 }
 

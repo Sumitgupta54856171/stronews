@@ -73,6 +73,12 @@ Signed-in readers earn coins once per story after three active minutes with the 
 
 Category feeds have separate routes: `/tech`, `/finance`, `/india`, `/sports`, and `/entertainment`. These routes organize category content and are included in the sitemap; category URLs alone do not guarantee advertising rates or revenue.
 
+## News formats
+
+Article pages include a format switcher, and `/digest` groups published stories by day in India Standard Time. In **Upload → Additional news formats**, attach editorial sources, dated events, slides, perspectives, chart values, a poll, translations, or hosted media. Short videos use a vertical 30–90 second file and WebVTT captions. The media host must allow cross-origin requests from the site for browser captions to load.
+
+Set `OPENAI_API_KEY` and `NEWS_AI_MODEL` to enable generated answers grounded in the published article. Without those settings, Ask AI returns matching article excerpts and links. To generate neural narration for stories without an attached audio file, set `AZURE_SPEECH_REGION`, `AZURE_SPEECH_KEY`, and optionally `AZURE_SPEECH_VOICE`. Readers can also use their browser's built-in read-aloud voice. Poll responses stay on the reader's device.
+
 ## Accounts
 
 Set `MONGODB_URI`, `AUTH_SECRET`, `AUTH_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in `.env`. Generate a secret with `openssl rand -base64 32`; keep it private and do not commit `.env`. The secret must be at least 32 bytes. Set up a Google OAuth web client and add `${AUTH_URL}/api/auth/google/callback` as an authorized redirect URI. For local development, use `http://localhost:5003` as `AUTH_URL`.

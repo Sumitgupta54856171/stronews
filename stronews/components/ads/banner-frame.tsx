@@ -12,7 +12,7 @@ export default function BannerFrame({
   width: number;
   height: number;
   adDocument: string;
-  placement: "home-list" | "home-below-lead";
+  placement: "home-below-lead";
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
@@ -40,9 +40,10 @@ export default function BannerFrame({
         <iframe
           title="Advertisement"
           srcDoc={adDocument}
-          sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+          sandbox="allow-scripts"
+          allow="autoplay 'none'"
           referrerPolicy="strict-origin-when-cross-origin"
-          loading={placement === "home-below-lead" ? "eager" : "lazy"}
+          loading="eager"
           width={width}
           height={height}
           style={{ transform: `scale(${scale})` }}

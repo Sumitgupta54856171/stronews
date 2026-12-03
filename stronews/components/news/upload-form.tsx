@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast-provider";
 import { createArticle } from "@/lib/api";
+import StoryFormatFields, { readStoryFormatForm } from "@/components/news/story-format-fields";
+import { wordCount } from "@/lib/news/formats";
 import {
   NEWS_CATEGORIES,
   type CreateNewsInput,
@@ -80,6 +82,23 @@ export default function UploadForm() {
       return file instanceof File && file.size > 0 ? file : null;
     });
     const bodyParagraphs = sections.flatMap((section) => section.paragraphs);
+    const detailedWords = wordCount(bodyParagraphs.join(" "));
+    const sixtyWordSummary = String(formData.get("sixtyWordSummary") ?? "").trim();
+    if (wordCount(sixtyWordSummary) < 50 || wordCount(sixtyWordSummary) > 80) {
+      toast.error("Quick News must be 50–80 words.");
+      return;
+    }
+    if (detailedWords < 500 || detailedWords > 1500) {
+      toast.error("Detailed News must be 500–1,500 words across all sections.");
+      return;
+    }
+    let formats: CreateNewsInput["formats"];
+    try {
+      formats = readStoryFormatForm(formData);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Check the additional news formats.");
+      return;
+    }
 
     mutation.mutate({ article: {
       title: String(formData.get("title") ?? "").trim(),
@@ -87,7 +106,7 @@ export default function UploadForm() {
       isBreaking: formData.get("isBreaking") === "on",
       trendQuery: String(formData.get("title") ?? "").trim(),
       trendSpike: "+0%",
-      readTime: `${Math.max(1, Math.ceil(bodyParagraphs.join(" ").split(/\s+/).length / 220))} min read`,
+      readTime: `${Math.ceil(detailedWords / 220)} min read`,
       subtitle: String(formData.get("subtitle") ?? "").trim(),
       image: "",
       author: {
@@ -100,9 +119,10 @@ export default function UploadForm() {
         label: String(formData.get("statLabel") ?? "").trim(),
       },
       aiSummary: summary ? summary.split("\n").map((line) => line.trim()).filter(Boolean) : [],
-      sixtyWordSummary: String(formData.get("sixtyWordSummary") ?? "").trim(),
+      sixtyWordSummary,
       bodyParagraphs,
       sections,
+      formats,
     }, imageFile, sectionImageFiles });
   }
 
@@ -150,7 +170,7 @@ export default function UploadForm() {
             <label className="block space-y-1.5 text-xs font-medium">Deck / subtitle<textarea name="subtitle" required maxLength={500} rows={2} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="One sentence that adds context to the headline" /></label>
             <label className="block space-y-1.5 text-xs font-medium">Author name<Input name="author" required maxLength={100} defaultValue="stronews" /></label>
             <div className="grid gap-4 sm:grid-cols-2"><label className="block space-y-1.5 text-xs font-medium">Key figure<Input name="statValue" maxLength={40} placeholder="e.g. 180 km/h" /></label><label className="block space-y-1.5 text-xs font-medium">Figure label<Input name="statLabel" maxLength={100} placeholder="What the number measures" /></label></div>
-            <label className="block space-y-1.5 text-xs font-medium">Short summary<textarea name="sixtyWordSummary" rows={3} maxLength={1200} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="A concise summary for the brief view" /></label>
+            <label className="block space-y-1.5 text-xs font-medium">Quick News summary (50–80 words)<textarea name="sixtyWordSummary" required rows={3} maxLength={1200} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="What happened, why it matters, and what comes next" /></label>
             <label className="block space-y-1.5 text-xs font-medium">Summary points<textarea name="summary" rows={3} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="One point per line" /></label>
             <div className="space-y-4 border-t border-[#ebe8e1] pt-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -193,6 +213,7 @@ export default function UploadForm() {
                 </section>
               ))}
             </div>
+            <StoryFormatFields />
             <label className="flex items-center gap-2 text-xs font-medium"><input name="isBreaking" type="checkbox" className="size-4 accent-emerald-800" /> Mark as breaking</label>
             <div className="flex justify-end border-t border-[#ebe8e1] pt-4"><Button type="submit" disabled={mutation.isPending} className="bg-[#176f58]"><Upload />{mutation.isPending ? "Publishing…" : "Publish story"}</Button></div>
           </form>

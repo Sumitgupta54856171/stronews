@@ -4,7 +4,7 @@ import { ArrowLeft, Bookmark, Clock3, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import ArticleFormats from "@/components/news/article-formats";
 import ArticleRewardTimer from "@/components/rewards/article-reward-timer";
 import ArticleSectionQuiz from "@/components/rewards/article-section-quiz";
 import StoryImage from "@/components/news/story-image";
@@ -12,7 +12,7 @@ import type { NewsArticle } from "@/lib/news/types";
 import { REWARDS_ENABLED } from "@/lib/rewards/feature";
 import { useSavedStories } from "@/lib/news/use-saved-stories";
 
-export default function ArticleReader({ article }: { article: NewsArticle }) {
+export default function ArticleReader({ article, aiNarrationEnabled = false }: { article: NewsArticle; aiNarrationEnabled?: boolean }) {
   const { hasToken, isSaving, isSaved, toggleSaved } = useSavedStories();
   const saved = isSaved(article.id);
 
@@ -76,6 +76,7 @@ export default function ArticleReader({ article }: { article: NewsArticle }) {
         <div className="relative mt-5 aspect-[16/8] overflow-hidden rounded-lg bg-stone-200">
           <StoryImage src={article.image} alt={article.title} priority />
         </div>
+        <ArticleFormats key={article.id} article={article} aiNarrationEnabled={aiNarrationEnabled} />
 
         {REWARDS_ENABLED && (
           <ArticleRewardTimer
@@ -85,29 +86,17 @@ export default function ArticleReader({ article }: { article: NewsArticle }) {
           />
         )}
 
-        <div className="mt-8">
+        <div id="detailed-news" className="mt-8 scroll-mt-32">
+          <h2 className="mb-4 font-editorial text-2xl">Detailed News</h2>
           <div className="space-y-5 text-[15px] leading-7 text-stone-700">
-            <Card className="rounded-lg border-[#d7e4dc] bg-[#edf3ef] py-0 shadow-none">
-              <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-900">
-                  The short version
-                </p>
-                <ul className="mt-2 space-y-2 text-xs leading-5 text-stone-700">
-                  {article.aiSummary.map((point) => (
-                    <li key={point} className="flex gap-2">
-                      <span className="mt-1.5 size-1 shrink-0 rounded-full bg-emerald-700" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
             {article.sections?.length ? (
-              article.sections.map((section, index) => (
+              article.sections.map((section, index, sections) => {
+                const offset = sections.slice(0, index).reduce((total, previous) => total + previous.paragraphs.length, 0);
+                return (
                 <div key={`${article.id}-section-${index}`}>
                   <section className="space-y-4">
                     {section.paragraphs.map((paragraph, paragraphIndex) => (
-                      <p key={`${index}-${paragraphIndex}`}>{paragraph}</p>
+                      <p key={paragraphIndex} id={`story-paragraph-${offset + paragraphIndex + 1}`} className="scroll-mt-32">{paragraph}</p>
                     ))}
                     {section.image && (
                       <figure className="relative my-5 aspect-[16/9] overflow-hidden rounded-lg bg-stone-200">
@@ -144,12 +133,23 @@ export default function ArticleReader({ article }: { article: NewsArticle }) {
                     />
                   )}
                 </div>
-              ))
+                );
+              })
             ) : (
-              article.bodyParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+              article.bodyParagraphs.map((paragraph, index) => <p key={index} id={`story-paragraph-${index + 1}`} className="scroll-mt-32">{paragraph}</p>)
             )}
           </div>
         </div>
+        {!!article.formats?.sources?.length && (
+          <section aria-label="Sources" className="mt-8 border-t border-[#dedbd2] pt-4">
+            <h2 className="font-editorial text-xl">Sources</h2>
+            <ul className="mt-2 space-y-2 text-sm">
+              {article.formats.sources.map((source, index) => (
+                <li key={index}><a href={source.url} className="text-emerald-900 underline underline-offset-2">{source.label}</a></li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
     </main>
   );

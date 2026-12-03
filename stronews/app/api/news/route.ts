@@ -112,7 +112,7 @@ export async function POST(request: Request) {
       ...input,
       bodyParagraphs: input.sections?.flatMap((section) => section.paragraphs) ?? input.bodyParagraphs,
       slug: makeNewsSlug(input.title),
-      publishedAt: "Just now",
+      publishedAt: new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date()),
     });
     const { slug, ...article } = record.toObject();
     return Response.json({

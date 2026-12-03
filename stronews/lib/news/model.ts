@@ -8,7 +8,14 @@ import {
 export type StoredNewsArticle = Omit<NewsArticle, "id" | "sections"> & {
   slug: string;
   sections: CreateNewsSection[];
+  createdAt?: Date;
 };
+
+const quizSchema = new Schema({
+  question: { type: String, required: true, trim: true },
+  options: { type: [String], required: true },
+  correctOption: { type: Number, required: true, min: 0, max: 3 },
+}, { _id: false });
 
 const newsArticleSchema = new Schema<StoredNewsArticle>(
   {
@@ -40,14 +47,11 @@ const newsArticleSchema = new Schema<StoredNewsArticle>(
         paragraphs: { type: [String], default: [] },
         image: { type: String, default: "" },
         mediaUrl: { type: String, default: "" },
-        quiz: {
-          question: { type: String, required: true, trim: true },
-          options: { type: [String], required: true },
-          correctOption: { type: Number, required: true, min: 0, max: 3 },
-        },
+        quiz: { type: quizSchema, default: undefined },
       }],
       default: [],
     },
+    formats: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true },
 );

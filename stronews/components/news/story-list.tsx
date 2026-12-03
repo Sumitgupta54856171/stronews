@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowUpRight, Bookmark, Clock3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import BauvalLeaderboardAd from "@/components/ads/bauval-leaderboard-ad";
 import StoryImage from "@/components/news/story-image";
 import type { NewsArticle } from "@/lib/news/types";
 import { useSavedStories } from "@/lib/news/use-saved-stories";
@@ -15,14 +15,16 @@ type StoryListProps = {
   articles: NewsArticle[];
   title?: string;
   headingId?: string;
-  showHomepageAds?: boolean;
+  afterStory?: ReactNode;
+  children?: ReactNode;
 };
 
 export default function StoryList({
   articles,
   title = "Latest pulse",
   headingId = "latest-heading",
-  showHomepageAds = false,
+  afterStory,
+  children,
 }: StoryListProps) {
   const openStory = useOpenArticle();
   const { hasToken, isSaving, isSaved, toggleSaved } = useSavedStories();
@@ -123,10 +125,11 @@ export default function StoryList({
                   </div>
                 </div>
               </Card>
-              {showHomepageAds && <BauvalLeaderboardAd />}
+              {afterStory}
             </div>
           );
         })}
+        {children}
       </div>
     </section>
   );

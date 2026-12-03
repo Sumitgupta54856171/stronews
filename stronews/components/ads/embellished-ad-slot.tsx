@@ -1,42 +1,35 @@
 import BannerFrame from "./banner-frame";
 
-const creativeWidth = 300;
-const creativeHeight = 250;
 const scriptUrl =
-  "https://embellishedcoffee.com/bfXhVUs.dmGPlp0PY/WNcp/Seamz9/u-ZSU/ldkGP/TycE2/O/DwUf5RM/Dzkqt/NYzZYv4DN/TmkDxpMLwB";
+  "https://embellishedcoffee.com/byXJVos.d/Golg0/YPW/cW/Ne-mL9uuvZSUvlCk/PGTscC2hOdDiUc5gM/DAk-tTNNz/YQ4VNCTQkDxiMAwY";
 
 const adDocument = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="media-src 'none'; object-src 'none'">
   <title>Advertisement</title>
-  <style>
-    body { margin: 0; overflow: hidden; }
-    iframe { display: block; border: 0; }
-  </style>
 </head>
-<body>
-  <div id="banner">
-    <script data-cfasync="false">
-      (function (settings) {
-        var script = document.createElement("script");
-        var current = document.currentScript;
-        script.settings = settings;
-        script.src = "${scriptUrl}";
-        script.async = true;
-        script.referrerPolicy = "no-referrer-when-downgrade";
-        current.parentNode.insertBefore(script, current);
-      })({ appendTo: "#banner", fullscreen: false });
-    </script>
-  </div>
+<body style="margin:0;overflow:hidden">
+  <script data-cfasync="false">
+    (function (settings) {
+      var script = document.createElement("script");
+      var current = document.currentScript || document.scripts[document.scripts.length - 1];
+      script.settings = settings;
+      script.src = "${scriptUrl}";
+      script.async = true;
+      script.referrerPolicy = "no-referrer-when-downgrade";
+      current.parentNode.insertBefore(script, current);
+    })({});
+  </script>
 </body>
 </html>`;
 
 export default function EmbellishedAdSlot() {
   return (
     <BannerFrame
-      width={creativeWidth}
-      height={creativeHeight}
+      width={300}
+      height={250}
       adDocument={adDocument}
       placement="home-below-lead"
     />
