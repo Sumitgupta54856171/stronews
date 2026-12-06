@@ -131,6 +131,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <meta name="mnd-ver" content="s7mdhftfrpnkxrhl5brcsa" />
         <meta name="clckd" content="d90a309ff29c569ba30d522904f0e93a" />
+        <meta name="admaven-placement" content="Bpja6qds5" />
+        <meta name="monetag" content="11cfc83771739823781d7a8c9d5574d6" />
         <meta name="48be70041ca0d5e78816c46639b3515175b97e2d" content="48be70041ca0d5e78816c46639b3515175b97e2d" />
         <script
           type="application/ld+json"

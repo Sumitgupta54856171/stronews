@@ -5,6 +5,7 @@ import ArticleReader from "@/components/news/article-reader";
 import { SITE_URL } from "@/lib/site-config";
 import { getPublicArticle } from "@/lib/news/server";
 import { getNarrationConfig } from "@/lib/news/narration";
+import { getApprovedNativeBannerProviders } from "@/lib/news/native-ad-rotation";
 
 type NewsArticlePageProps = {
   params: Promise<{ id: string }>;
@@ -67,7 +68,11 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeStructuredData }}
       />
-      <ArticleReader article={article} aiNarrationEnabled={Boolean(getNarrationConfig())} />
+      <ArticleReader
+        article={article}
+        aiNarrationEnabled={Boolean(getNarrationConfig())}
+        nativeBannerProviders={getApprovedNativeBannerProviders()}
+      />
     </>
   );
 }

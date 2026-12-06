@@ -1,23 +1,27 @@
 "use client";
 
 import { useEffect } from "react";
-import Script from "next/script";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import EmbellishedAdSlot from "@/components/ads/embellished-ad-slot";
 import HomeVideoAd from "@/components/ads/home-video-ad";
+import NativeBannerRotation from "@/components/ads/native-banner-rotation";
 import NewsListBanner from "@/components/ads/news-list-banner";
 import LeadStory from "@/components/news/lead-story";
 import StoryList from "@/components/news/story-list";
 import TrendRail from "@/components/news/trend-rail";
 import { getNews } from "@/lib/api";
 import type { NewsResponse } from "@/lib/news/types";
+import type { NativeBannerProvider } from "@/lib/news/native-ad-rotation";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { resetFilters } from "@/lib/store/feed-slice";
 import { useOpenArticle } from "@/lib/store/use-open-article";
 import { useToast } from "@/components/ui/toast-provider";
 
-export default function NewsDashboard({ initialFeed }: { initialFeed: NewsResponse }) {
+export default function NewsDashboard({ initialFeed, nativeBannerProviders }: {
+  initialFeed: NewsResponse;
+  nativeBannerProviders: NativeBannerProvider[];
+}) {
   const dispatch = useAppDispatch();
   const openStory = useOpenArticle();
   const { data, isError } = useQuery({
@@ -58,13 +62,9 @@ export default function NewsDashboard({ initialFeed }: { initialFeed: NewsRespon
           <LeadStory article={lead} />
           <EmbellishedAdSlot />
           {remaining.length > 0 && (
-            <StoryList articles={remaining} afterStory={<NewsListBanner />}>
-              <aside aria-label="Advertisement">
-                <div data-banner-id="1508883" />
-              </aside>
-              <Script src="/admaven-loader.js" strategy="afterInteractive" data-cfasync="false" />
-            </StoryList>
+            <StoryList articles={remaining} afterStory={<NewsListBanner />} />
           )}
+          {remaining.length > 0 && <NativeBannerRotation providers={nativeBannerProviders} />}
         </div>
         <div className="space-y-4">
           <TrendRail trends={data.trends} onSelect={openStory} />

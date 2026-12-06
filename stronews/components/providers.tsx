@@ -7,6 +7,8 @@ import { makeStore } from "@/lib/store/store";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import { NewsAudioProvider } from "@/components/news/news-audio";
 
+const retiredWorkerPaths = new Set(["/sw.js", "/z27aHo.js"]);
+
 export default function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
   const [store] = useState(() => makeStore());
@@ -24,7 +26,7 @@ export default function Providers({ children }: { children: ReactNode }) {
           const workerUrl = new URL(worker.scriptURL);
           if (
             workerUrl.origin !== window.location.origin ||
-            workerUrl.pathname !== "/sw.js"
+            !retiredWorkerPaths.has(workerUrl.pathname)
           ) {
             return false;
           }

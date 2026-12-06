@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Bookmark, Clock3, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import NativeBannerRotation from "@/components/ads/native-banner-rotation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import ArticleFormats from "@/components/news/article-formats";
@@ -9,10 +10,15 @@ import ArticleRewardTimer from "@/components/rewards/article-reward-timer";
 import ArticleSectionQuiz from "@/components/rewards/article-section-quiz";
 import StoryImage from "@/components/news/story-image";
 import type { NewsArticle } from "@/lib/news/types";
+import type { NativeBannerProvider } from "@/lib/news/native-ad-rotation";
 import { REWARDS_ENABLED } from "@/lib/rewards/feature";
 import { useSavedStories } from "@/lib/news/use-saved-stories";
 
-export default function ArticleReader({ article, aiNarrationEnabled = false }: { article: NewsArticle; aiNarrationEnabled?: boolean }) {
+export default function ArticleReader({ article, aiNarrationEnabled = false, nativeBannerProviders }: {
+  article: NewsArticle;
+  aiNarrationEnabled?: boolean;
+  nativeBannerProviders?: NativeBannerProvider[];
+}) {
   const { hasToken, isSaving, isSaved, toggleSaved } = useSavedStories();
   const saved = isSaved(article.id);
 
@@ -150,6 +156,7 @@ export default function ArticleReader({ article, aiNarrationEnabled = false }: {
             </ul>
           </section>
         )}
+        {nativeBannerProviders && <NativeBannerRotation providers={nativeBannerProviders} />}
       </article>
     </main>
   );
