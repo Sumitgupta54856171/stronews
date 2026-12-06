@@ -7,7 +7,8 @@ import {
   type NativeBannerProvider,
 } from "@/lib/news/native-ad-rotation";
 
-const storageKey = "stronews:native-banner:last-shown";
+const shownKey = "stronews:native-banner:last-shown";
+const requestedKey = "stronews:native-banner:last-requested";
 const fillTimeoutMs = 20_000;
 
 const tags = {
@@ -28,17 +29,34 @@ const tags = {
   },
 } satisfies Record<NativeBannerProvider, { url: string; attribute: string; value: string }>;
 
-// A route change in the same document keeps the current provider. A full reload
-// starts with the provider after the last one that was actually shown.
+// Client-side navigation keeps the current provider. A browser reload advances
+// from the last requested provider, even if its creative was still loading.
 let documentProvider: NativeBannerProvider | undefined;
 
-function lastShown() {
-  try { return window.localStorage.getItem(storageKey); }
+function readProvider(storage: "sessionStorage" | "localStorage", key: string) {
+  try { return window[storage].getItem(key); }
   catch { return null; }
 }
 
+function previousProvider() {
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (navigation?.type === "reload") {
+    const requested = readProvider("sessionStorage", requestedKey) ?? readProvider("localStorage", requestedKey);
+    if (requested) return requested;
+  }
+  return readProvider("localStorage", shownKey);
+}
+
+function saveRequested(provider: NativeBannerProvider) {
+  try { window.sessionStorage.setItem(requestedKey, provider); }
+  catch {
+    try { window.localStorage.setItem(requestedKey, provider); }
+    catch { /* Rotation still works while the page stays open. */ }
+  }
+}
+
 function saveShown(provider: NativeBannerProvider) {
-  try { window.localStorage.setItem(storageKey, provider); }
+  try { window.localStorage.setItem(shownKey, provider); }
   catch { /* Rotation still works if browser storage is unavailable. */ }
 }
 
@@ -51,6 +69,7 @@ function mountProvider(
   const tag = tags[provider];
   const mount = document.createElement("div");
   mount.setAttribute(tag.attribute, tag.value);
+  mount.dataset.nativeBannerProvider = provider;
   const script = document.createElement("script");
   script.src = tag.url;
   script.async = true;
@@ -114,7 +133,7 @@ export default function NativeBannerRotation({ providers }: { providers: readonl
     const slot = slotRef.current;
     if (!slot || !providers.length) return;
     let provider = documentProvider && providers.includes(documentProvider)
-      ? documentProvider : nextNativeBannerProvider(providers, lastShown());
+      ? documentProvider : nextNativeBannerProvider(providers, previousProvider());
     let inView = false;
     let filled = false;
     let noFill = false;
@@ -185,6 +204,7 @@ export default function NativeBannerRotation({ providers }: { providers: readonl
       elapsed = 0;
       filled = noFill = saved = false;
       documentProvider = provider;
+      saveRequested(provider);
 
       const markNoFill = () => {
         if (filled || noFill) return;
